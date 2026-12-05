@@ -109,8 +109,11 @@ tr.row{cursor:pointer}tr.row:hover td{background:var(--soft)}
 .rrow input[type=checkbox]{width:24px;min-height:24px;accent-color:var(--acc)}.rrow input[type=date]{min-height:40px;padding:4px 8px;font-size:15px}
 .rrow.done .rn b::after{content:" · paid";color:var(--ok);font-weight:600;font-size:14px}
 @media(max-width:600px){.rrow{grid-template-columns:32px minmax(0,1fr) auto 36px 36px;grid-template-areas:"c n a e x" ". d d d d"}.rrow>:nth-child(1){grid-area:c}.rrow>:nth-child(2){grid-area:n}.rrow>:nth-child(3){grid-area:d}.rrow>:nth-child(4){grid-area:a}.rrow>:nth-child(5){grid-area:e}.rrow>:nth-child(6){grid-area:x}}
+tr.flash td{background:color-mix(in srgb,var(--acc) 22%,transparent);transition:background 1.6s}
+.lhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:26px}.lhd h2{margin:0}
 .inline{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
 </style>
+ <div id="ledger"></div>
  <div class="card" id="recc"><div class="rhd"><h2>Recurring expenses</h2><span class="small mute" id="rsum"></span></div><div id="rlist"></div></div>
  <div class="two">
   <div class="card"><h2>Income</h2><table><tbody id="inc"></tbody></table>
@@ -118,7 +121,6 @@ tr.row{cursor:pointer}tr.row:hover td{background:var(--soft)}
    <button type="button" class="ghost" id="copyinc" style="margin-top:10px;width:100%">Copy income from last month</button></div>
   <div class="card"><h2>Recap &amp; reflect</h2><div id="recap"></div><label class="f" style="margin-top:10px">Notes to self<textarea id="rnotes" rows="3"></textarea></label></div>
  </div>
- <div id="ledger"></div>
 </section>
 
 <section id="v-goals" class="view">
@@ -255,10 +257,10 @@ function rMonth(){
  const qs=[['budget','Did I stay on budget this month?'],['transfer','Did I transfer money to the right accounts?'],['tracker','Did I update my saving goals?']];
  $('#recap').innerHTML=qs.map(([q,l])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="small">${l}</span><span style="display:flex;gap:4px;flex:none">${['Yes','No'].map(v=>`<button type="button" class="${m.recap[q]===v?'pri':'ghost'}" data-rq="${q}" data-rv="${v}" style="min-width:54px">${v}</button>`).join('')}</span></div>`).join('');
  $('#rnotes').value=m.recap.notes||'';
- $('#ledger').innerHTML=A.map(b=>{const tx=m.tx.filter(t=>(B.includes(t.bucket)?t.bucket:'needs')===b);if(!tx.length)return'';
+ const spent=m.tx.length;$('#ledger').innerHTML=`<div class="lhd"><h2>Spending in ${FULL[mi]}</h2><span class="small mute">${spent} entr${spent===1?'y':'ies'} · ${money(r.out)}</span></div>`+(A.map(b=>{const tx=m.tx.filter(t=>(B.includes(t.bucket)?t.bucket:'needs')===b);if(!tx.length)return'';
   const gs=[...new Set([...cfg.groups[b],...tx.map(t=>t.group)])];
   return `<div class="bk" style="border-color:var(--${b})"><h3>${BN[b]}</h3><span class="num"><b>${money(r[b])}</b></span></div><table><tbody>`+gs.map(g=>{const gt=tx.filter(t=>t.group===g).sort((a,c)=>(c.date||'').localeCompare(a.date||''));if(!gt.length)return'';
-   return `<tr class="gh"><td colspan="2">${esc(g)}</td><td class="num">${money(tot(gt))}</td></tr>`+gt.map(t=>`<tr class="row" data-e="${esc(t.id)}"><td>${esc(t.item)}${t.note?`<div class="small mute">${esc(t.note)}</div>`:''}</td><td class="small mute num">${esc((t.date||'').slice(5))}</td><td class="num">${money(num(t.amount))}</td></tr>`).join('')}).join('')+'</tbody></table>'}).join('')||'<p class="mute card">No spending entered for this month yet. Add your first entry above.</p>';
+   return `<tr class="gh"><td colspan="2">${esc(g)}</td><td class="num">${money(tot(gt))}</td></tr>`+gt.map(t=>`<tr class="row" data-e="${esc(t.id)}"><td>${esc(t.item)}${t.note?`<div class="small mute">${esc(t.note)}</div>`:''}</td><td class="small mute num">${esc((t.date||'').slice(5))}</td><td class="num">${money(num(t.amount))}</td></tr>`).join('')}).join('')+'</tbody></table>'}).join('')||'<p class="mute">No spending entered for this month yet. Add your first entry above.</p>');
  rForm();
 }
 function rRec(m){const ym=curYM(),y=cur.getFullYear(),mi=cur.getMonth(),list=cfg.recurring.filter(x=>active(x,ym));
@@ -366,7 +368,8 @@ function rRules(){const e=Object.entries(cfg.rules);$('#rules').innerHTML=e.leng
 /* routing */
 function view(){const v=['month','goals','year','import','setup'].includes(location.hash.slice(1))?location.hash.slice(1):'month';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
 function render(){rMonth();rGoals();rYear();rSetup();rRules();rRev()}
-function toast(msg,fn){$('#tmsg').textContent=msg;undo=fn;$('#tundo').hidden=!fn;$('#toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.display='none';undo=null},6000)}
+function toast(msg,fn,label){$('#tmsg').textContent=msg;undo=fn;$('#tundo').hidden=!fn;$('#tundo').textContent=label||'Undo';$('#toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.display='none';undo=null},6000)}
+async function goTo(y,mi){cur=new Date(y,mi,1);if(y!==yr){yr=y;await loadYear(yr)}resetForm();render()}
 async function goMonth(d){cur=new Date(cur.getFullYear(),cur.getMonth()+d,1);if(cur.getFullYear()!==yr){yr=cur.getFullYear();await loadYear(yr)}resetForm();render()}
 
 /* events */
@@ -374,15 +377,21 @@ addEventListener('hashchange',view);
 $('#prev').onclick=()=>goMonth(-1);$('#next').onclick=()=>goMonth(1);
 $('#yprev').onclick=async()=>{yr--;await loadYear(yr);render()};$('#ynext').onclick=async()=>{yr++;await loadYear(yr);render()};
 $('#bseg').onclick=e=>{const b=e.target.closest('[data-b]');if(b&&b.dataset.b!==bucket){bucket=b.dataset.b;$('#titem').innerHTML='';rForm()}};
-$('#txf').onsubmit=e=>{e.preventDefault();const k=mk(cur.getFullYear(),cur.getMonth()),m=M(k),amt=num($('#tamt').value),isNew=$('#titem').value==='__new',item=(isNew?$('#tnew').value:$('#titem').value).trim();if(!amt||!item){toast(isNew?'Type a name for the new item':'Enter an amount');return}if(isNew&&addItem(bucket,$('#tgrp').value,item))save('config');
+$('#txf').onsubmit=async e=>{e.preventDefault();const k=mk(cur.getFullYear(),cur.getMonth()),m=M(k),amt=num($('#tamt').value),isNew=$('#titem').value==='__new',item=(isNew?$('#tnew').value:$('#titem').value).trim();if(!amt||!item){toast(isNew?'Type a name for the new item':'Enter an amount');return}if(isNew&&addItem(bucket,$('#tgrp').value,item))save('config');
  const ym=curYM(),grp=$('#tgrp').value,dt=$('#tdate').value;
  if(editRid){const r=cfg.recurring.find(x=>x.id===editRid);if(!r){resetForm();return}const nd={bucket,group:grp,item,amount:amt,day:+dt.slice(8)||r.day};let nid=r.id;
   if(r.from===ym)Object.assign(r,nd);else{const keepTo=r.to;r.to=prevYM(ym);nid=uid();cfg.recurring.push({id:nid,...nd,from:ym,to:keepTo})}
   Object.entries(months).forEach(([mk2,mm])=>{if(mk2.slice(1)<ym)return;let c=0;mm.tx.forEach(t=>{if(t.rid===r.id&&(r.id===nid||mk2.slice(1)>=ym)){t.rid=nid;if(mk2.slice(1)===ym){Object.assign(t,{bucket,group:grp,item,amount:amt})}c++}});if(c)save(mk2)});
   save('config');resetForm();render();toast('Changed from '+FULL[cur.getMonth()]+' on. Earlier months are unchanged.');return}
  const t={id:editId||uid(),date:dt,amount:amt,bucket,group:grp,item,note:$('#tnote').value.trim()};
- if(editId){const i=m.tx.findIndex(x=>x.id===editId);if(i>=0){t.rid=m.tx[i].rid;m.tx[i]=t}}else{if($('#trep').checked){const rid=uid();cfg.recurring.push({id:rid,bucket,group:grp,item,amount:amt,day:+dt.slice(8)||1,from:ym,to:null});t.rid=rid;save('config')}m.tx.push(t)}
- save(k);const was=!!editId,rp=!was&&!!t.rid;resetForm();render();toast(was?'Entry updated':'Added '+money(amt)+' · '+item+(rp?' · repeats every month':''));$('#tamt').focus()};
+ const ty=+dt.slice(0,4),tm=+dt.slice(5,7)-1,dk=/^\d{4}-\d{2}/.test(dt)?mk(ty,tm):k;
+ if(dk!==k&&!months[dk]){const v=await load(dk);months[dk]=Object.assign(blank(),v||{})}
+ const tgt=dk===k?m:months[dk];
+ if(editId){const i=m.tx.findIndex(x=>x.id===editId);if(i>=0){t.rid=m.tx[i].rid;if(dk===k)m.tx[i]=t;else{m.tx.splice(i,1);tgt.tx.push(t);save(k)}}}else{if($('#trep').checked){const rid=uid();cfg.recurring.push({id:rid,bucket,group:grp,item,amount:amt,day:+dt.slice(8)||1,from:ymOf(ty,tm),to:null});t.rid=rid;save('config')}tgt.tx.push(t)}
+ save(dk);const was=!!editId,rp=!was&&!!t.rid;resetForm();render();
+ if(dk!==k){toast((was?'Moved to ':'Saved in ')+FULL[tm]+' '+ty+' (the month of its date) · '+money(amt)+' · '+item,()=>goTo(ty,tm),'View')}
+ else{toast(was?'Entry updated':'Added '+money(amt)+' · '+item+(rp?' · repeats every month':''));const row=document.querySelector(`#ledger [data-e="${t.id}"]`);if(row){row.classList.add('flash');setTimeout(()=>row.classList.remove('flash'),1800);const r0=row.getBoundingClientRect();if(r0.top>innerHeight-40)row.scrollIntoView({block:'center',behavior:'smooth'})}}
+ $('#tamt').focus()};
 $('#rlist').addEventListener('change',e=>{const t=e.target,ym=curYM(),k=mk(cur.getFullYear(),cur.getMonth()),m=M(k);
  if(t.dataset.rt){const r=cfg.recurring.find(x=>x.id===t.dataset.rt);if(!r)return;
   if(t.checked){const d=t.closest('.rrow').querySelector('[data-rd]').value||ym+'-01';m.tx.push({id:uid(),rid:r.id,date:d,amount:num(r.amount),bucket:r.bucket,group:r.group,item:r.item,note:''});save(k);render();toast('Ticked '+r.item+' · '+money(num(r.amount))+' added to '+(BN[r.bucket]||r.bucket))}
