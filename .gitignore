@@ -1,0 +1,5 @@
+node_modules/
+android/
+*.apk
+backup*.json
+mindful-money-backup*.json

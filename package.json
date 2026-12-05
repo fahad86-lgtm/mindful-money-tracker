@@ -1,0 +1,19 @@
+{
+  "name": "mindful-money-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal budget tracker (web app + Android app via Capacitor)",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:icons": "capacitor-assets generate --android --iconBackgroundColor '#ff4a1c' --iconBackgroundColorDark '#ff4a1c' --splashBackgroundColor '#ffffff' --splashBackgroundColorDark '#120d0b'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}
