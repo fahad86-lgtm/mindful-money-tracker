@@ -1,6 +1,6 @@
 {
-  "name": "Mindful Money Tracker",
-  "short_name": "Money",
+  "name": "Mindful Budget",
+  "short_name": "Budget",
   "description": "Personal budget tracker: income, needs, goals, wants and giving.",
   "start_url": "./",
   "scope": "./",

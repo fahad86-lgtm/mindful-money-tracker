@@ -42,8 +42,8 @@ nav{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;padding:10px 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent}
 nav a.on{color:var(--ink);border-color:var(--acc)}
 </style>
-<header><div class="wrap"><div class="top"><h1>Mindful Money Tracker</h1><span id="sync" class="mute">Loading…</span></div>
-<nav><a href="#month" data-v="month">Month</a><a href="#goals" data-v="goals">Goals</a><a href="#year" data-v="year">Year</a><a href="#import" data-v="import">Import</a><a href="#setup" data-v="setup">Setup</a></nav></div></header>
+<header><div class="wrap"><div class="top"><h1>Mindful Budget</h1><span id="sync" class="mute">Loading…</span></div>
+<nav><a href="#dash" data-v="dash">Dashboard</a><a href="#month" data-v="month">Month</a><a href="#goals" data-v="goals">Goals</a><a href="#year" data-v="year">Year</a><a href="#import" data-v="import">Import</a><a href="#setup" data-v="setup">Setup</a></nav></div></header>
 
 <style>
 .view{display:none;padding-block:20px 60px}.view.on{display:block}
@@ -63,7 +63,65 @@ nav a.on{color:var(--ink);border-color:var(--acc)}
 .bad{color:var(--acc);font-weight:600}.good{color:var(--ok);font-weight:600}
 @media(max-width:640px){.hero{grid-template-columns:1fr;gap:16px}}
 </style>
+<style>
+#v-dash{max-width:760px;margin:0 auto}
+#v-dash .dc{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;background:light-dark(#fff,#0f0b09)}
+#v-dash .dhd{text-align:center;padding:22px 16px 16px}
+#v-dash .dk{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#v-dash .dbig{font:800 64px/1 "Sofia Sans Condensed",sans-serif;margin:6px 0;font-variant-numeric:tabular-nums}
+#v-dash .ds{color:var(--mute);font-size:15px}
+#v-dash .dsw{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:340px;margin:16px auto 0;border:1px solid var(--line);border-radius:999px;padding:4px}
+#v-dash .dsw button{width:44px;border:0;border-radius:999px;font-size:18px;padding:0}
+#v-dash .dsw span{display:flex;flex-direction:column;line-height:1.2;font-weight:600}
+#v-dash .dsw small{font-weight:400;color:var(--mute);font-size:13px}
+#v-dash .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+#v-dash .dh h3{margin:0;font:800 22px "Sofia Sans Condensed",sans-serif}
+#v-dash .dh small{color:var(--mute);font-size:13px}
+#v-dash .dsum{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+#v-dash .dsum b{display:block;font-size:18px}#v-dash .dsum span{display:block;font-size:14px;color:var(--mute)}
+#v-dash .dwks{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+#v-dash .dwk{flex:0 0 210px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;padding:12px}
+#v-dash .dwk.on{border:2px solid var(--acc)}
+#v-dash .dwh{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+#v-dash .dwh b{display:block}#v-dash .dwh small{font-size:13px;color:var(--mute)}
+#v-dash .dwk ul{list-style:none;margin:0;padding:0}
+#v-dash .dwk li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+#v-dash .dwk li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-dash .dwk li.ok{color:var(--mute)}#v-dash .dwk li.ok span{text-decoration:line-through}
+#v-dash .dwk li i{font-style:normal;color:var(--ok);font-weight:700}
+#v-dash .dbr+.dbr{margin-top:14px}
+#v-dash .dbr .r{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px}
+#v-dash .dbr .r small{color:var(--mute);font-size:13px}
+#v-dash .dbr .t{position:relative;height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+#v-dash .dbr .t i{display:block;height:100%;border-radius:99px}
+#v-dash .dbr .m{font-size:13px;margin-top:4px}
+#v-dash .dbr .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;outline:1px solid var(--line)}
+#v-dash .def{display:flex;gap:16px;align-items:center}
+#v-dash .def p{margin:2px 0;font-size:14px;color:var(--mute)}#v-dash .def b{color:var(--ink)}
+#v-dash .dar{position:relative}
+#v-dash .dar svg{display:block;width:100%;height:150px;overflow:visible}
+#v-dash .dym{position:absolute;top:-4px;left:0;font-size:12px;color:var(--mute)}
+#v-dash .dx{display:grid;margin-top:4px;font-size:12px;color:var(--mute);text-align:center}
+#v-dash .dnote{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.5}
+#v-dash .dnote i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+#v-dash .dgr{width:100%;border-collapse:collapse;table-layout:fixed}
+#v-dash .dgr th,#v-dash .dgr td{padding:2px 1px;border:0;text-align:center;font-size:12px;color:var(--mute);font-weight:500}
+#v-dash .dgr th:first-child{width:23%;text-align:left}
+#v-dash .dgr tbody th{color:var(--ink);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-dash .dgr td span{display:block;height:20px;border-radius:5px;max-width:28px;margin:0 auto}
+#v-dash .dgr td span.miss{background:transparent!important;box-shadow:inset 0 0 0 2px var(--acc)}
+#v-dash .dgr td span.z{background:var(--soft)}
+#v-dash .dgr thead th.on{color:var(--acc);font-weight:800}
+#v-dash .dgr .tot td.bad{color:var(--acc)}
+#v-dash .dcmp b.up{color:var(--acc)}#v-dash .dcmp b.dn{color:var(--ok)}
+#v-dash .dcmp{font-size:15px;color:var(--mute)}#v-dash .dcmp>b{font-size:22px;margin-right:6px}
+#v-dash .dcr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;margin-top:12px;font-size:14px}
+#v-dash .dcr span:nth-child(3n+2),#v-dash .dcr span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums}
+#v-dash .dcr .h{color:var(--mute);font-size:13px}
+#v-dash .dempty{color:var(--mute)}
+</style>
 <main class="wrap">
+<section id="v-dash" class="view"><div id="dash"></div></section>
 <section id="v-month" class="view">
  <div class="mnav"><button class="ghost" id="prev" aria-label="Previous month">‹</button><h2 id="mtitle"></h2><button class="ghost" id="next" aria-label="Next month">›</button></div>
  <div class="hero"><div class="bal"><div class="lab mute">Left this month</div><div class="big num" id="left" style="text-align:left"></div><div class="small mute" id="inout"></div></div><div class="bars" id="bars"></div></div>
@@ -400,9 +458,55 @@ async function commit(){const noi=rows.filter(r=>r.on&&r.bucket&&!String(r.item|
  touched.forEach(save);save('config');rows=[];$('#ptext').value='';render();toast('Added '+n+' entries')}
 function rRules(){const e=Object.entries(cfg.rules);$('#rules').innerHTML=e.length?e.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="small">${esc(v.bucket==='income'?'Income':BN[v.bucket])}${v.group?' · '+esc(v.group):''} · ${esc(v.item)}</td><td style="width:40px"><button class="x" data-dr="${esc(k)}" aria-label="Delete rule">✕</button></td></tr>`).join(''):'<tr><td class="mute small">No rules yet. They appear after your first import.</td></tr>'}
 
+/* dashboard */
+const dRing=(p,txt,z=56,col='var(--acc)')=>{const r=z/2-5,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0)),h=z/2;return `<svg width="${z}" height="${z}" viewBox="0 0 ${z} ${z}" style="flex:none" aria-hidden="true"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/>${v>0?`<circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(c*v).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${h} ${h})"/>`:''}<text x="${h}" y="${h+4}" text-anchor="middle" font-size="${z>50?13:12}" font-weight="700" fill="currentColor">${txt}</text></svg>`};
+function dPath(vals,W,H,mx){const n=vals.length;if(!n)return {d:'',pts:[]};const pts=vals.map((v,i)=>[n===1?W/2:+(i*W/(n-1)).toFixed(1),+(H-4-(v/mx)*(H-14)).toFixed(1)]);let d='M'+pts[0].join(',');for(let i=1;i<n;i++){const [a,b]=pts[i-1],[x,y]=pts[i],cx=((a+x)/2).toFixed(1);d+=` C${cx},${b} ${cx},${y} ${x},${y}`}return {d,pts}}
+const dAsked=new Set();
+const hitT=(b,a,t)=>b==='goals'?a>=t*.95:a<=t;
+function rDash(){
+ const y=cur.getFullYear(),mi=cur.getMonth(),k=mk(y,mi),m=months[k]||blank(),r=sums(m),ym=curYM(),now=new Date(),isNow=now.getFullYear()===y&&now.getMonth()===mi;
+ const pd=new Date(y,mi-1,1),pk=mk(pd.getFullYear(),pd.getMonth());
+ if(!months[pk]&&!dAsked.has(pk)){dAsked.add(pk);load(pk).then(v=>{if(v){months[pk]=Object.assign(blank(),v);rDash()}})}
+ const pm=months[pk],pr=pm?sums(pm):null;
+ const list=cfg.recurring.filter(x=>active(x,ym)),done=list.filter(x=>m.tx.some(t=>t.rid===x.id)),dim=new Date(y,mi+1,0).getDate();
+ const used=r.in?r.out/r.in:null;
+ const head=`<section class="dc dhd"><div class="dk">Income used</div><div class="dbig">${used==null?'–':Math.round(used*100)+'%'}</div><div class="ds">${r.in?money(r.out)+' of '+money(r.in)+' · <b class="'+(r.in-r.out<0?'bad':'good')+'">'+money(r.in-r.out)+' left</b>':'Add this month’s income in the Month tab to see this'}</div>${list.length?`<div class="ds" style="margin-top:6px">Bills ticked: ${done.length} of ${list.length} · ${money(tot(done))} of ${money(tot(list))}</div>`:''}
+  <div class="dsw" role="group" aria-label="Choose month"><button type="button" id="dprev" aria-label="Previous month">←</button><span>${FULL[mi]} ${y}<small>${isNow?'Current month':' '}</small></span><button type="button" id="dnext" aria-label="Next month">→</button></div></section>`;
+ // bills by bucket, like day cards with a ring each
+ const wkC=list.length?`<section class="dc"><div class="dh"><h3>Bills this month</h3><small>tick them in the Month tab</small></div>
+  <div class="dsum">${dRing(tot(list)?tot(done)/tot(list):0,Math.round(tot(list)?tot(done)/tot(list)*100:0)+'%')}<div><b>${done.length} of ${list.length} paid</b><span>${money(tot(list)-tot(done))} still to pay</span></div></div>
+  <div class="dwks">${B.map(b=>{const it=list.filter(x=>x.bucket===b).sort((p,q)=>num(q.amount)-num(p.amount));if(!it.length)return '';const dn=it.filter(x=>m.tx.some(t=>t.rid===x.id));
+   return `<div class="dwk${dn.length<it.length?' on':''}"><div class="dwh"><div><b>${BN[b]}</b><small>${money(tot(it)-tot(dn))} to pay</small></div>${dRing(dn.length/it.length,dn.length+'/'+it.length,44)}</div><ul>${it.map(x=>{const ok=dn.includes(x);return `<li class="${ok?'ok':''}"><i>${ok?'✓':'○'}</i><span>${esc(x.item)}</span><b class="num">${Math.round(num(x.amount)/100)/10}k</b></li>`}).join('')}</ul></div>`}).join('')}</div></section>`:'';
+ // buckets against targets
+ const barC=`<section class="dc"><div class="dh"><h3>Progress by bucket</h3><small>against your targets</small></div>${r.in?B.map(b=>{const t=tgt(r,b),a=r[b],p=t?a/t:0,ok=hitT(b,a,t);
+   return `<div class="dbr"><div class="r"><span><i class="dot" style="background:var(--${b})"></i>${BN[b]}</span><b class="num">${Math.round(p*100)}% <small>${money(a)} of ${money(t)}</small></b></div><div class="t"><i style="width:${Math.min(100,p*100).toFixed(1)}%;background:${p>1&&b!=='goals'?'var(--acc)':'var(--'+b+')'}"></i></div><div class="m ${ok?'good':'bad'}">${b==='goals'?(a>=t?'On target':money(t-a)+' still to save'):(a<=t?money(t-a)+' left':money(a-t)+' over')}</div></div>`}).join(''):'<p class="dempty">No income entered for this month yet.</p>'}</section>`;
+ // emergency fund
+ const e=cfg.ef,basic=num(e.monthly),full=basic*num(e.months),efs=num(e.saved)+goalSaved('Emergency Fund',yr);
+ const efC=basic?`<section class="dc"><div class="dh"><h3>Emergency fund</h3><small>${num(e.months)} months target</small></div><div class="def">${dRing(full?efs/full:0,Math.round(full?efs/full*100:0)+'%',64)}<div><p><b>${money(efs)}</b> saved of ${money(full)}</p><p>1 month basic fund: <b>${Math.min(100,Math.round(efs/basic*100))}%</b>${efs<basic?' · '+money(basic-efs)+' to go':' · done'}</p><p>${money(Math.max(0,full-efs))} to the full fund</p></div></div></section>`:'';
+ // the last 12 months that have entries, money out against money in
+ const back=[...Array(12)].map((_,i)=>{const d=new Date(y,mi-11+i,1);return [mk(d.getFullYear(),d.getMonth()),d.getMonth(),d.getFullYear()]});
+ back.forEach(([kk])=>{if(!months[kk]&&!dAsked.has(kk)){dAsked.add(kk);load(kk).then(v=>{if(v){months[kk]=Object.assign(blank(),v);rDash()}})}});
+ const rs=back.map(([kk,i,yy])=>({i,yy,...sums(months[kk]||blank())})).filter(x=>x.in||x.out),W=320,H=130,mx=Math.max(1,...rs.map(x=>Math.max(x.in,x.out)));
+ let yrC='';if(rs.length>=2){const PO=dPath(rs.map(x=>x.out),W,H,mx),PI=dPath(rs.map(x=>x.in),W,H,mx);
+ yrC=`<section class="dc"><div class="dh"><h3>Cash out by month</h3><small>months with entries, last 12</small></div><div class="dar"><span class="dym">${money(mx)}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Money out each month against income"><defs><linearGradient id="dG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".4"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><path d="${PO.d} L${W},${H} L0,${H} Z" fill="url(#dG)"/><path d="${PI.d}" fill="none" stroke="var(--ok)" stroke-width="1.8" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/><path d="${PO.d}" fill="none" stroke="var(--acc)" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>
+  <div class="dx" style="display:flex;justify-content:space-between">${rs.map(x=>`<span>${MN[x.i]}${x.i===0||x===rs[0]?' ’'+String(x.yy).slice(2):''}</span>`).join('')}</div></div><div class="dnote"><i style="background:var(--acc)"></i>Cash out · <i style="background:repeating-linear-gradient(90deg,var(--ok) 0 4px,transparent 4px 7px)"></i>Cash in</div></section>`}
+ const rows=[...Array(12)].map((_,i)=>sums(months[mk(yr,i)]||blank()));
+ // grid: buckets by month, filled = on target, outlined = off target
+ const grC=`<section class="dc"><div class="dh"><h3>Targets hit</h3><small>${yr}, bucket by month</small></div><table class="dgr"><thead><tr><th></th>${MN.map((n,i)=>`<th class="${i===mi&&y===yr?'on':''}">${n[0]}</th>`).join('')}</tr></thead><tbody>
+  ${B.map(b=>`<tr><th scope="row">${BN[b].split(' ')[0]}</th>${rows.map((x,i)=>{if(!x.in)return '<td><span class="z"></span></td>';const t=tgt(x,b),ok=hitT(b,x[b],t);return `<td><span class="${ok?'':'miss'}" style="background:var(--${b})" title="${BN[b]} ${MN[i]}: ${money(x[b])} of ${money(t)}"></span></td>`}).join('')}</tr>`).join('')}
+  <tr class="tot"><th scope="row">Used</th>${rows.map(x=>`<td class="${x.in&&x.out>x.in?'bad':''}">${x.in?Math.round(x.out/x.in*100):'–'}</td>`).join('')}</tr></tbody></table>
+  <div class="dnote">Filled = on target · outlined = missed (over for spending, under for Goals) · bottom row = % of income used</div></section>`;
+ // this month against last month
+ const ch=pr&&pr.out?Math.round((r.out-pr.out)/pr.out*100):null;
+ const cmpC=`<section class="dc dcmp"><div class="dh"><h3>Against last month</h3><small>${FULL[pd.getMonth()]}</small></div>${ch==null?'<p class="dempty">Nothing entered last month to compare with.</p>':`<b class="${ch>0?'up':'dn'}">${ch>0?'Up':ch<0?'Down':'Same'}${ch?' '+Math.abs(ch)+'%':''}</b>${money(r.out)} out, against ${money(pr.out)}${pm.tx.length<5?` <span class="small">(${FULL[pd.getMonth()]} has only ${pm.tx.length} entr${pm.tx.length===1?'y':'ies'}, so this may not be a fair comparison)</span>`:''}
+  <div class="dcr"><span class="h">Bucket</span><span class="h">${MN[mi]}</span><span class="h">${MN[pd.getMonth()]}</span>${B.map(b=>`<span>${BN[b]}</span><span>${money(r[b])}</span><span class="mute">${money(pr[b])}</span>`).join('')}<span>Cash in</span><span>${money(r.in)}</span><span class="mute">${money(pr.in)}</span></div>`}</section>`;
+ $('#dash').innerHTML=head+wkC+barC+efC+yrC+grC+cmpC;
+ $('#dprev').onclick=()=>goMonth(-1);$('#dnext').onclick=()=>goMonth(1);
+}
+
 /* routing */
-function view(){const v=['month','goals','year','import','setup'].includes(location.hash.slice(1))?location.hash.slice(1):'month';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
-function render(){rMonth();rGoals();rYear();rSetup();rRules();rRev()}
+function view(){const v=['dash','month','goals','year','import','setup'].includes(location.hash.slice(1))?location.hash.slice(1):'month';document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
+function render(){rDash();rMonth();rGoals();rYear();rSetup();rRules();rRev()}
 function toast(msg,fn,label){$('#tmsg').textContent=msg;undo=fn;$('#tundo').hidden=!fn;$('#tundo').textContent=label||'Undo';$('#toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').style.display='none';undo=null},6000)}
 async function goTo(y,mi){cur=new Date(y,mi,1);if(y!==yr){yr=y;await loadYear(yr)}resetForm();render()}
 async function goMonth(d){cur=new Date(cur.getFullYear(),cur.getMonth()+d,1);if(cur.getFullYear()!==yr){yr=cur.getFullYear();await loadYear(yr)}resetForm();render()}
