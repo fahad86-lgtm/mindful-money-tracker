@@ -2,6 +2,8 @@ name: Android APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -50,6 +52,7 @@ jobs:
           name: MindfulMoneyTracker-apk
           path: MindfulMoneyTracker.apk
       - name: Publish to the "Latest APK" release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
