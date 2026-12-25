@@ -31,8 +31,20 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk MindfulMoneyTracker.apk
+      # Sign every build with the same key (kept in repo secrets, never in this public repo),
+      # so a new APK installs over the old one and the data on the phone is kept.
+      - name: Sign APK with the fixed key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then echo "::error::Add the KEYSTORE_B64 and KEYSTORE_PASSWORD repo secrets"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/budget.keystore"
+          AS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$AS" sign --ks "$RUNNER_TEMP/budget.keystore" --ks-key-alias budget --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --out MindfulMoneyTracker.apk android/app/build/outputs/apk/debug/app-debug.apk
+          "$AS" verify --print-certs MindfulMoneyTracker.apk | head -2
+          rm -f "$RUNNER_TEMP/budget.keystore"
       - uses: actions/upload-artifact@v4
         with:
           name: MindfulMoneyTracker-apk
